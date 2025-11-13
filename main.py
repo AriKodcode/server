@@ -5,10 +5,13 @@ import uvicorn
 app = FastAPI()
 
 
-class Data(BaseModel):
+class DataCaesar(BaseModel):
     text: str
     offset: int
-    mode: str
+    mode: str #Enter encrypt or decrypt
+
+class DataFence(BaseModel):
+    text : str
 
 
 @app.get("/test")
@@ -19,12 +22,14 @@ def get_test():
 @app.get("/test/")
 def adding_name_to_file(text):
     with open("names.txt", "a") as f:
-        f.write(text)
-        print("added name to names.txt")
+        f.write(f"{text}\n")
+        print(f"added {text} to names.txt")
+        return {"name":text}
+
 
 
 @app.post("/caesar/")
-def encryption_by_caesar(data: Data):
+def encryption_by_caesar(data: DataCaesar):
     cipher_text = ""
     if data.mode == "encrypt":
         for ch in data.text:
@@ -59,16 +64,32 @@ def get_encryption_by_fence(text):
             not_even += data[char]
     encrypt = even + not_even
     print("The text was successfully encrypted.")
-    return encrypt
+    return {"encrypted_text":encrypt}
 
 
 @app.post("/fence/decrypt")
-def post_decrypted_by_fence(d: Data):
+def post_decrypted_by_fence(d: DataFence):
     data = d.text
-    even = ""
-    not_even = ""
-    for char in range(len(data)):
-        if char % 2 == 0:
+    decrypt = ""
+    if len(data) % 2 == 0:
+        even = data[0:(len(data) // 2)]
+        not_even = data[(len(data) // 2):]
+        for i in range(len(data) // 2):
+            decrypt += even[i]
+            decrypt += not_even[i]
+        print("The text was successfully decrypted.")
+        return {"decrypted":decrypt}
+    else:
+        even = data[0:(len(data) // 2) + 1]
+        not_even = data[(len(data) // 2) + 1:]
+        for i in range((len(data) // 2) + 1):
+            decrypt += even[i]
+            if i == (len(data) // 2):
+                break
+            else:
+                decrypt += not_even[i]
+        print("The text was successfully decrypted.")
+        return {"decrypted":decrypt}
 
 
 
